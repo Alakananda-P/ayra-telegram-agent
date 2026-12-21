@@ -33,9 +33,9 @@ const BRAIN_MAP = new Map(BRAIN_MODELS.map(m => [m.id, m]));
 export const DEFAULT_BRAIN_MODEL = 'anthropic/claude-opus-5-5';
 export const AYRA_MODELS = [
   { id: DEFAULT_BRAIN_MODEL, label: 'Opus 5.5', profile: 'full', maxEffort: 'max' },
-  { id: 'openai/gpt-6.3-astra', label: 'GPT 6.3 Astra (unverified)', profile: 'full', maxEffort: 'xhigh' },
-  { id: 'openai/gpt-6.1-terra', label: 'GPT 6.1 Terra (unverified)', profile: 'compact', maxEffort: 'high' },
-  { id: 'anthropic/claude-sonnet-5-5', label: 'Claude Sonnet 5.5 (unverified)', profile: 'compact', maxEffort: 'high' },
+  { id: 'openai/gpt-6.3-astra', label: 'GPT 6.3 Astra', profile: 'full', maxEffort: 'xhigh' },
+  { id: 'openai/gpt-6.1-terra', label: 'GPT 6.1 Terra', profile: 'compact', maxEffort: 'high' },
+  { id: 'anthropic/claude-sonnet-5-5', label: 'Claude Sonnet 5.5', profile: 'compact', maxEffort: 'high' },
   { id: 'deepseek/deepseek-v4-pro-0813', label: 'DeepSeek V4 Pro (unverified)', profile: 'small', maxEffort: null },
 ] as const;
 export function isAyraModel(id: string): boolean { return AYRA_MODELS.some(m => m.id === id); }
