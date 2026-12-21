@@ -65,6 +65,9 @@ function responses(config: Config, model: string, token: string, signal: AbortSi
           if (part.text === 'AYRA current context' || part.text?.startsWith("You are AYRA, the owner's Telegram office companion")) part.text = instructions;
         }
       }
+      // Perplexity rejects Codex client metadata and expects ungrouped functions.
+      delete body.client_metadata;
+      if (body.tools) body.tools = body.tools.flatMap((tool: { type: string; tools: unknown[] }) => tool.type === 'namespace' ? tool.tools : tool);
       const effort = ayraEffort(model, config.effort);
       if (effort) body.reasoning = { ...body.reasoning, effort };
       else delete body.reasoning;
