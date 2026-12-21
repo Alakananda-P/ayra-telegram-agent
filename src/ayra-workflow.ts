@@ -26,7 +26,7 @@ export function ayraWorkflow(ctx: Context, prompt: string) {
     : compare ? 'Use separate lookup_tally_firm reads; compare evidence without mixing masters.'
     : 'Group pages; use start_office_job for OCR if needed. Check sources and duplicates; use prepare_tally_import only for supported requests.';
   const instructions = tally
-    ? `1. Resolve firm via list_tally_firms and lookup_tally_firm guide; clarify ambiguity before action. 2. ${action} 3. Report counts, holds and pending IDs (/workers); checker before final review. Use deliver_file only for requested outputs. Never post or claim success without receipts.`
+    ? `1. For requested bill OCR, call start_office_job immediately. Use handwritten for handwriting; default to printed when unclear. Omit firmId if unknown or ambiguous. Use buyer and seller GSTINs as evidence, not firm confirmation. Resolve one firm via list_tally_firms and lookup_tally_firm guide before checker or accounting, not before extraction. 2. ${action} 3. Report counts, holds and pending IDs (/workers); checker before final review. Use deliver_file only for requested outputs. Never post or claim success without receipts.`
     : '1. Identify the requested answer or output. 2. Inspect sources and do only requested work. 3. Check the result; use deliver_file for requested files and confirm only after success.';
 
   const outputs = new Set<string>(), delivered = new Set<string>(), sending = new Set<string>();
@@ -38,7 +38,8 @@ export function ayraWorkflow(ctx: Context, prompt: string) {
 
   function before(name: string, args: unknown) {
     const a = record(args);
-    if (byId.has(name) || byCompany.has(name)) {
+    const unscopedReader = name === 'start_office_job' && a.firmId === undefined && (a.kind === 'printed' || a.kind === 'handwritten');
+    if (!unscopedReader && (byId.has(name) || byCompany.has(name))) {
       const lookup = name === 'lookup_tally_firm';
       if (compare) {
         if (lookup && compare.slice(1).some(id => id.padStart(2, '0') === a.firmId)) return;

@@ -7,12 +7,12 @@ import { credentialFile, redact, safeFile } from './safety.js';
 const LIMIT = 100;
 const pixel = z.int().min(0).max(40_000_000);
 const input = z.strictObject({
-  kind: z.enum(['printed', 'handwritten', 'checker']), firmId: z.string().regex(/^(?:0[1-9]|1\d|2[0-6])$/),
+  kind: z.enum(['printed', 'handwritten', 'checker']), firmId: z.string().regex(/^(?:0[1-9]|1\d|2[0-6])$/).optional(),
   file: z.string().max(512).regex(/^(uploads|output)\/[^:\\\x00-\x1f]+$/), page: z.int().min(1).max(LIMIT).optional(),
   crop: z.strictObject({ left: pixel, top: pixel, width: pixel.min(1), height: pixel.min(1) }).optional(),
   rotation: z.number().min(-360).max(360).optional(), fallback: z.enum(['opus', 'astra']).optional(),
 }).refine(u => !credentialFile(u.file) && (!u.fallback || u.crop) && (u.kind === 'checker'
-  ? /\.(csv|xlsx)$/i.test(u.file) && !u.page && !u.crop && u.rotation === undefined
+  ? !!u.firmId && /\.(csv|xlsx)$/i.test(u.file) && !u.page && !u.crop && u.rotation === undefined
   : /^uploads\/.*\.(jpe?g|png|webp|pdf)$/i.test(u.file) && Boolean(u.page) === /\.pdf$/i.test(u.file)));
 export type OfficeUnit = z.infer<typeof input>;
 const recovery = z.strictObject({

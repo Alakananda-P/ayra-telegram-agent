@@ -8,7 +8,7 @@ const id = z.string().length(16).regex(/^[a-f0-9]{16}$/);
 const ordinal = z.number().int().min(1).max(100);
 const pixel = z.number().int().min(0).max(40_000_000);
 const start = {
-  firmId: z.string().length(2).regex(/^(?:0[1-9]|1\d|2[0-6])$/),
+  firmId: z.string().length(2).regex(/^(?:0[1-9]|1\d|2[0-6])$/).optional(),
   kind: z.enum(['printed', 'handwritten', 'checker']),
   files: z.array(z.string().min(1).max(512)).min(1).max(100),
   page: ordinal.optional(),
@@ -20,9 +20,10 @@ const start = {
 
 export function officeTools(jobs: OfficeJobs, project: string, cwd: string) {
   return [
-    tool('start_office_job', 'Queue up to 100 units for one firm (01–26). Read uploads/ JPEG, PNG, WebP or PDF; checker accepts CSV/XLSX in uploads/ or output/. One PDF may specify page or inclusive range (1-based); otherwise all pages. Rotation (degrees) and oriented pixel crop require one image/page. Fallback requires a crop. Returns id and units without waiting for results.', start,
+    tool('start_office_job', 'Queue up to 100 units. Omit firmId for printed/handwritten OCR if unresolved; checker requires a confirmed firmId (01–26). Read uploads/ JPEG, PNG, WebP or PDF; checker accepts CSV/XLSX in uploads/ or output/. One PDF may specify page or inclusive range (1-based); otherwise all pages. Rotation (degrees) and oriented pixel crop require one image/page. Fallback requires a crop. Returns id and units without waiting for results.', start,
       ({ files, page, range, ...options }) => toolResult(async () => {
         const checker = options.kind === 'checker';
+        if (checker && !options.firmId) throw new SessionAccessError('Checker requires a confirmed firm.');
         if (page !== undefined || range) {
           if (files.length !== 1 || !/\.pdf$/i.test(files[0]) || (page !== undefined && range)) {
             throw new SessionAccessError('Choose page or range for one PDF only.');

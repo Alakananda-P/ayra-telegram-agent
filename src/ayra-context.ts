@@ -87,7 +87,7 @@ export async function buildAyraContext(dataDir: string, prompt: string, budget: 
   const firms: Firm[] = response.isError ? [] : JSON.parse(response.content[0].text);
   const { matches, ambiguous } = await resolve(dataDir, firms, input.replace(/\b((?:firm|company)(?: id)? \d+) (?:aur|and|vs|versus|ya|or) (\d+)\b/g, '$1 firm $2'));
   if (ambiguous || matches.length !== 1 || !safeName(matches[0].name)) {
-    return { intent, ambiguous, text: 'HOLD: confirm one exact Tally firm.'.slice(0, cap) };
+    return { intent, ambiguous, text: 'Start requested bill OCR immediately without firmId. HOLD checker and accounting until one exact Tally firm is confirmed.'.slice(0, cap) };
   }
   const { id: firmId, name: company } = matches[0];
   const result = { ...empty, firmId, company };
