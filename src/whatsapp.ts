@@ -358,7 +358,7 @@ export class WhatsAppBridge {
           this.login.codeSent = true; this.state = 'waiting_code';
           let code: string | undefined;
           try { code = await this.socket.requestPairingCode(this.login.phone!); }
-          catch { this.lastError = 'pairing code request failed'; await this.host.say('WhatsApp did not give a pairing code. Ask Myra to connect WhatsApp again (or use the QR option).').catch(() => {}); this.close(); this.state = 'off'; this.login = undefined; }
+          catch { this.lastError = 'pairing code request failed'; await this.host.say('WhatsApp did not give a pairing code. Ask AYRA to connect WhatsApp again (or use the QR option).').catch(() => {}); this.close(); this.state = 'off'; this.login = undefined; }
           if (code) {
             const shown = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
             await this.host.say(`WhatsApp pairing code: ${shown}\n\nOn your phone: WhatsApp → Settings → Linked devices → Link a device → "Link with phone number instead", then enter this code. It expires in a few minutes.`).catch(() => { this.lastError = 'the pairing code could not be shown in Telegram'; });
@@ -370,7 +370,7 @@ export class WhatsAppBridge {
         if (png) await this.host.photo('whatsapp-qr.png', png, `WhatsApp login QR ${this.login.qrSent}/${MAX_QR}: WhatsApp → Settings → Linked devices → Link a device, then scan. A fresh code replaces this one in about 20 seconds.`).catch(() => {});
       } else {
         this.close(); this.state = 'off'; this.login = undefined;
-        await this.host.say('The WhatsApp QR codes expired without a scan. Ask Myra to connect WhatsApp again when your phone is ready.').catch(() => {});
+        await this.host.say('The WhatsApp QR codes expired without a scan. Ask AYRA to connect WhatsApp again when your phone is ready.').catch(() => {});
       }
     }
     if (u.connection === 'open') {
@@ -392,30 +392,30 @@ export class WhatsAppBridge {
         this.state = 'logged_out'; this.lastError = 'logged out by WhatsApp (401)'; this.login = undefined;
         await rm(this.authDir, { recursive: true, force: true }).catch(() => {});
         for (const a of [...this.approvals.values()]) await this.closeApproval(a, 'cancelled', 'WhatsApp logged out');
-        await this.host.say('WhatsApp logged this bot out (the device was removed from Linked devices, or the phone was offline for 14+ days). Ask Myra to connect WhatsApp again to re-link.').catch(() => {});
+        await this.host.say('WhatsApp logged this bot out (the device was removed from Linked devices, or the phone was offline for 14+ days). Ask AYRA to connect WhatsApp again to re-link.').catch(() => {});
         return;
       }
       if (code === WA_CLOSE.connectionReplaced) {
         this.state = 'off'; this.lastError = 'another session replaced this one';
-        await this.host.say('WhatsApp closed this connection because the same login opened somewhere else. Ask Myra to connect WhatsApp again if that was not you.').catch(() => {});
+        await this.host.say('WhatsApp closed this connection because the same login opened somewhere else. Ask AYRA to connect WhatsApp again if that was not you.').catch(() => {});
         return;
       }
       if (this.login) {
         // A login that never opened: QR exhaustion is handled above; otherwise give up after a few closes.
         if (this.login.method === 'qr' && this.login.qrSent >= MAX_QR) {
           this.state = 'off'; this.login = undefined; this.lastError = 'QR codes expired without a scan';
-          await this.host.say('The WhatsApp QR codes expired without a scan. Ask Myra to connect WhatsApp again when your phone is ready.').catch(() => {});
+          await this.host.say('The WhatsApp QR codes expired without a scan. Ask AYRA to connect WhatsApp again when your phone is ready.').catch(() => {});
           return;
         }
         if (code !== WA_CLOSE.restartRequired && ++this.loginCloses >= MAX_LOGIN_CLOSES) {
           this.state = 'off'; this.login = undefined; this.lastError = `login did not complete (${code ?? 'no code'})`;
-          await this.host.say('The WhatsApp login did not complete, so I stopped trying. Ask Myra to connect WhatsApp again when your phone is ready.').catch(() => {});
+          await this.host.say('The WhatsApp login did not complete, so I stopped trying. Ask AYRA to connect WhatsApp again when your phone is ready.').catch(() => {});
           return;
         }
       }
       if (++this.failedReconnects > MAX_FAILED_RECONNECTS) {
         this.state = 'off'; this.lastError = `stopped after ${MAX_FAILED_RECONNECTS} failed reconnects (last code ${code ?? 'none'})`;
-        await this.host.say(`WhatsApp kept disconnecting (last code ${code ?? 'none'}), so I stopped reconnecting to protect your number. The saved login is kept: ask Myra to connect WhatsApp to try again.`).catch(() => {});
+        await this.host.say(`WhatsApp kept disconnecting (last code ${code ?? 'none'}), so I stopped reconnecting to protect your number. The saved login is kept: ask AYRA to connect WhatsApp to try again.`).catch(() => {});
         return;
       }
       this.state = 'connecting';
@@ -430,7 +430,7 @@ export class WhatsAppBridge {
       if (this.stopped || generation !== this.generation) return;
       void this.open().catch(() => {
         if (this.stopped) return;
-        if (++this.failedReconnects > MAX_FAILED_RECONNECTS) { this.state = 'off'; this.lastError = 'WhatsApp could not start'; void this.host.say('WhatsApp could not start again after several tries, so I stopped to protect your number. The saved login is kept: ask Myra to connect WhatsApp to try again.').catch(() => {}); return; }
+        if (++this.failedReconnects > MAX_FAILED_RECONNECTS) { this.state = 'off'; this.lastError = 'WhatsApp could not start'; void this.host.say('WhatsApp could not start again after several tries, so I stopped to protect your number. The saved login is kept: ask AYRA to connect WhatsApp to try again.').catch(() => {}); return; }
         this.state = 'connecting'; this.scheduleReconnect(this.generation, RECONNECT_MS[Math.min(this.attempts++, RECONNECT_MS.length - 1)]);
       });
     }, wait);
